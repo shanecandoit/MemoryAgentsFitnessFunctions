@@ -165,3 +165,7 @@ To effectively validate this architecture, the ideal environment needs a low-dim
 ### Summary
 
 This framework leverages [[EvolutionaryAlgorithms]] to optimize non-parametric policies alongside co-evolving [[ModelBasedRL]] fitness networks. By shifting the objective from pure value estimation to predictive world-modeling, the architecture forces the evaluation metrics to scale alongside agent complexity.
+
+## Notes:
+
+- Use python 3.13 and not 3.14 for box2d compatibility.

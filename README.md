@@ -44,6 +44,26 @@ This is the main command for asking questions like:
 - what size/performance tradeoff does each representation show?
 - do more explainable agents appear to pay a performance tax?
 
+### `exp02-linear`, `exp02-memory`, and `compare-exp02`
+
+`exp02` uses Gymnasium's LunarLander as a harder follow-up environment.
+
+- environment id: `LunarLander-v3`
+- observation size: 8
+- action space: 4 discrete actions
+- motivation: richer dynamics, harsher failures, and a better test for memory voting plus next-state prediction
+
+### `exp03-linear`, `exp03-memory`, and `compare-exp03`
+
+`exp03` uses an in-repo 8x8 Othello environment against a greedy white opponent.
+
+- board size: `8x8`
+- observation size: 66
+- action space: 65 discrete actions
+- actions: 64 board cells plus `pass`
+- per-run trace artifacts: early, mid, late, and final episode JSON files
+- motivation: legal-move masking, spatial decisions, and easier visual inspection of learned behavior
+
 ## Fitness Model
 
 Both experiments now train a tiny fitness model during evolution.
@@ -125,6 +145,29 @@ Run both and generate comparison plots:
 python main.py compare-exp01 --plot --output-dir outputs/compare_exp01_run01
 ```
 
+Run the LunarLander follow-up:
+
+```bash
+python main.py exp02-linear --plot
+python main.py exp02-memory --plot
+python main.py compare-exp02 --plot --output-dir outputs/compare_exp02_run01
+```
+
+Run the Othello follow-up:
+
+```bash
+python main.py exp03-linear --plot
+python main.py exp03-memory --plot
+python main.py compare-exp03 --plot --output-dir outputs/compare_exp03_run01
+```
+
+Export a saved Othello episode as HTML or GIF:
+
+```bash
+python main.py export-exp03-episode --episode-path outputs/exp03_linear/episodes/final_eval.json --format html
+python main.py export-exp03-episode --episode-path outputs/exp03_linear/episodes/late_generation_025.json --format gif
+```
+
 Backward-compatible alias:
 
 ```bash
@@ -137,6 +180,7 @@ Single experiment runs write:
 
 - `metrics.json`
 - per-experiment plots
+- for `exp03`: `episodes/early_*.json`, `episodes/mid_*.json`, `episodes/late_*.json`, and `episodes/final_eval.json`
 
 Comparison runs write:
 
@@ -144,6 +188,20 @@ Comparison runs write:
 - `memory/metrics.json`
 - `compare_summary.json`
 - shared comparison plots
+
+## LunarLander Dependency Note
+
+`exp02` uses Gymnasium's Box2D environments. The Gymnasium docs currently document `LunarLander-v3` with an 8-dimensional observation and 4 discrete actions, and their examples call out installing `gymnasium[box2d]` for Box2D support. If the LunarLander commands fail because Box2D is missing, rerun:
+
+```bash
+pip install -r requirements.txt
+```
+
+`exp03` episode export uses Pillow. If the export command fails because `PIL` is missing, rerun:
+
+```bash
+pip install -r requirements.txt
+```
 
 ## What Is Implemented vs Planned
 
@@ -155,6 +213,7 @@ Implemented now:
 - side-by-side compare runner
 - fitness model with value head and next-state head
 - explainability metrics and plots
+- Othello 8x8 follow-up with episode trace export
 
 Planned next:
 
@@ -163,3 +222,35 @@ Planned next:
 - using the learned fitness model to rank or pre-rank agents
 - stronger world-model training curricula
 - deeper explanation traces for individual decisions
+
+## Optional Idea To Explore Later
+
+One promising extension is to save strong artifacts to disk and optionally use them to bootstrap future runs.
+
+That could include:
+
+- elite linear agents
+- elite memory agents
+- trained fitness-model weights
+- snapshots of the shared memory pool
+
+Why this might be useful:
+
+- reduces cold-start cost on longer experiments
+- makes it easier to continue from a good checkpoint
+- allows “hall of fame” style comparisons across runs
+- creates a path toward curriculum-style training instead of always restarting from scratch
+
+Why it should stay optional:
+
+- fresh runs are still the cleanest way to compare experiments fairly
+- bootstrapping from saved artifacts can hide whether the current setup is genuinely robust
+- checkpoint reuse introduces extra bookkeeping and reproducibility questions
+
+If we add this later, it should probably be behind explicit CLI flags such as:
+
+- `--load-elite-agent`
+- `--load-fitness-model`
+- `--save-checkpoints`
+
+That way we can keep the default workflow simple and honest, while still enabling warm-start experiments when we want them.
