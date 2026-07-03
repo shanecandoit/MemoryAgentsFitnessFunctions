@@ -23,6 +23,7 @@ from experiments.othello_common import (
     action_to_coords,
     action_to_label,
     count_discs,
+    export_episode_gif,
     legal_moves,
     save_episode_trace,
     trace_frame,
@@ -476,6 +477,12 @@ def train_exp03_memory(args: argparse.Namespace, output_dir: Path) -> Experiment
     final_eval_score = final_eval.score
     if final_eval.trace is not None:
         save_episode_trace(output_dir / "episodes" / "final_eval.json", final_eval.trace)
+        if args.export_gif:
+            export_episode_gif(
+                output_dir / "episodes" / "final_eval.json",
+                output_dir / "episodes" / "final_eval.gif",
+                args.gif_frame_duration_ms,
+            )
 
     artifacts = ExperimentArtifacts(
         experiment_name="exp03_memory",
@@ -509,3 +516,5 @@ def run_exp03_memory(args: argparse.Namespace) -> None:
     print(f"[exp03_memory] episode_dir={output_dir / 'episodes'}")
     if args.plot:
         print(f"[exp03_memory] plots_dir={output_dir}")
+    if args.export_gif:
+        print(f"[exp03_memory] gif_path={output_dir / 'episodes' / 'final_eval.gif'}")

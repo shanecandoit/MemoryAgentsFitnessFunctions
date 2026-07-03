@@ -168,6 +168,7 @@ Run a preset sweep across all three compare experiments:
 
 The sweep script defaults to `short` and writes to `outputs/sweeps/<preset>/`.
 Its `exp02` LunarLander preset is intentionally heavier than `exp01` and `exp03` because LunarLander usually needs more generations and a larger population to become competitive.
+The `full` preset also saves final evaluation GIFs for supported runs under each experiment's `episodes/` directory.
 
 Run the LunarLander follow-up:
 
@@ -204,6 +205,7 @@ Single experiment runs write:
 
 - `metrics.json`
 - per-experiment plots
+- optional `episodes/final_eval.gif` when `--export-gif` is enabled
 - for `exp03`: `episodes/early_*.json`, `episodes/mid_*.json`, `episodes/late_*.json`, and `episodes/final_eval.json`
 
 Comparison runs write:

@@ -10,6 +10,7 @@ from experiments.cartpole_common import (
     ExperimentArtifacts,
     ensure_output_dir,
     make_env,
+    save_rgb_frame_gif,
     save_experiment_plots,
     save_metrics,
 )
@@ -146,6 +147,35 @@ def rollout_linear_episode(
         avg_margin=float(np.mean(margins)),
         avg_top_feature_share=float(np.mean(top_shares)),
     )
+
+
+def export_linear_episode_gif(
+    weights: np.ndarray,
+    seed: int,
+    output_path: Path,
+    frame_duration_ms: int,
+) -> None:
+    env = make_env(capture_rgb=True)
+    policy = LinearCartPolePolicy(weights)
+    observation, _ = env.reset(seed=seed)
+    frames: list[np.ndarray] = []
+
+    try:
+        first_frame = env.render()
+        if first_frame is not None:
+            frames.append(np.asarray(first_frame))
+        while True:
+            action, _ = policy.act_with_info(observation)
+            observation, _, terminated, truncated, _ = env.step(action)
+            frame = env.render()
+            if frame is not None:
+                frames.append(np.asarray(frame))
+            if terminated or truncated:
+                break
+    finally:
+        env.close()
+
+    save_rgb_frame_gif(frames, output_path, frame_duration_ms)
 
 
 def discounted_returns(rewards: list[float], gamma: float = 0.99) -> np.ndarray:
@@ -297,6 +327,13 @@ def train_linear_experiment(args: argparse.Namespace, output_dir: Path) -> Exper
     save_metrics(output_dir, artifacts)
     if args.plot:
         save_experiment_plots(output_dir, artifacts)
+    if args.export_gif:
+        export_linear_episode_gif(
+            best_weights,
+            seed=args.seed + 999_999,
+            output_path=output_dir / "episodes" / "final_eval.gif",
+            frame_duration_ms=args.gif_frame_duration_ms,
+        )
     return artifacts
 
 
@@ -333,3 +370,5 @@ def run_exp01_linear(args: argparse.Namespace) -> None:
     print(f"[exp01_linear] metrics_path={output_dir / 'metrics.json'}")
     if args.plot:
         print(f"[exp01_linear] plots_dir={output_dir}")
+    if args.export_gif:
+        print(f"[exp01_linear] gif_path={output_dir / 'episodes' / 'final_eval.gif'}")

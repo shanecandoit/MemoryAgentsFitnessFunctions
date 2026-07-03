@@ -10,6 +10,7 @@ from experiments.cartpole_common import (
     ExperimentArtifacts,
     ensure_output_dir,
     make_env,
+    save_rgb_frame_gif,
     save_experiment_plots,
     save_metrics,
 )
@@ -270,6 +271,36 @@ def rollout_memory_episode(
     )
 
 
+def export_memory_episode_gif(
+    memory_pool: list[MemoryRecord],
+    agent: MemoryAgent,
+    seed: int,
+    output_path: Path,
+    frame_duration_ms: int,
+) -> None:
+    env = make_env(capture_rgb=True)
+    policy = MemoryBagPolicy(memory_pool, agent)
+    observation, _ = env.reset(seed=seed)
+    frames: list[np.ndarray] = []
+
+    try:
+        first_frame = env.render()
+        if first_frame is not None:
+            frames.append(np.asarray(first_frame))
+        while True:
+            action, _ = policy.act_with_info(observation)
+            observation, _, terminated, truncated, _ = env.step(action)
+            frame = env.render()
+            if frame is not None:
+                frames.append(np.asarray(frame))
+            if terminated or truncated:
+                break
+    finally:
+        env.close()
+
+    save_rgb_frame_gif(frames, output_path, frame_duration_ms)
+
+
 def evaluate_memory_agent(
     memory_pool: list[MemoryRecord],
     agent: MemoryAgent,
@@ -489,6 +520,14 @@ def train_memory_experiment(args: argparse.Namespace, output_dir: Path) -> Exper
     save_metrics(output_dir, artifacts)
     if args.plot:
         save_experiment_plots(output_dir, artifacts)
+    if args.export_gif:
+        export_memory_episode_gif(
+            memory_pool,
+            best_agent,
+            seed=args.seed + 999_999,
+            output_path=output_dir / "episodes" / "final_eval.gif",
+            frame_duration_ms=args.gif_frame_duration_ms,
+        )
     return artifacts
 
 
@@ -503,3 +542,5 @@ def run_exp01_memory(args: argparse.Namespace) -> None:
     print(f"[exp01_memory] metrics_path={output_dir / 'metrics.json'}")
     if args.plot:
         print(f"[exp01_memory] plots_dir={output_dir}")
+    if args.export_gif:
+        print(f"[exp01_memory] gif_path={output_dir / 'episodes' / 'final_eval.gif'}")

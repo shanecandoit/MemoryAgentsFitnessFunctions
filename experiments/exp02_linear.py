@@ -9,6 +9,7 @@ import numpy as np
 from experiments.cartpole_common import (
     ExperimentArtifacts,
     ensure_output_dir,
+    save_rgb_frame_gif,
     save_experiment_plots,
     save_metrics,
 )
@@ -52,10 +53,10 @@ class LinearLunarLanderPolicy:
         return action, {"margin": margin, "top_feature_share": top_feature_share}
 
 
-def make_env(render: bool = False):
+def make_env(render: bool = False, capture_rgb: bool = False):
     import gymnasium as gym
 
-    render_mode = "human" if render else None
+    render_mode = "human" if render else "rgb_array" if capture_rgb else None
     return gym.make(ENV_ID, render_mode=render_mode)
 
 
@@ -162,6 +163,35 @@ def rollout_episode(weights: np.ndarray, seed: int, render: bool = False) -> Epi
         avg_margin=float(np.mean(margins)),
         avg_top_feature_share=float(np.mean(top_shares)),
     )
+
+
+def export_episode_gif(
+    weights: np.ndarray,
+    seed: int,
+    output_path: Path,
+    frame_duration_ms: int,
+) -> None:
+    env = make_env(capture_rgb=True)
+    policy = LinearLunarLanderPolicy(weights)
+    observation, _ = env.reset(seed=seed)
+    frames: list[np.ndarray] = []
+
+    try:
+        first_frame = env.render()
+        if first_frame is not None:
+            frames.append(np.asarray(first_frame))
+        while True:
+            action, _ = policy.act_with_info(observation)
+            observation, _, terminated, truncated, _ = env.step(action)
+            frame = env.render()
+            if frame is not None:
+                frames.append(np.asarray(frame))
+            if terminated or truncated:
+                break
+    finally:
+        env.close()
+
+    save_rgb_frame_gif(frames, output_path, frame_duration_ms)
 
 
 def explainability_score(size: int, top_share: float, margin: float, max_size: int) -> float:
@@ -295,6 +325,13 @@ def train_exp02_linear(args: argparse.Namespace, output_dir: Path) -> Experiment
     save_metrics(output_dir, artifacts)
     if args.plot:
         save_experiment_plots(output_dir, artifacts)
+    if args.export_gif:
+        export_episode_gif(
+            best_weights,
+            seed=args.seed + 999_999,
+            output_path=output_dir / "episodes" / "final_eval.gif",
+            frame_duration_ms=args.gif_frame_duration_ms,
+        )
     return artifacts
 
 
@@ -309,3 +346,5 @@ def run_exp02_linear(args: argparse.Namespace) -> None:
     print(f"[exp02_linear] metrics_path={output_dir / 'metrics.json'}")
     if args.plot:
         print(f"[exp02_linear] plots_dir={output_dir}")
+    if args.export_gif:
+        print(f"[exp02_linear] gif_path={output_dir / 'episodes' / 'final_eval.gif'}")

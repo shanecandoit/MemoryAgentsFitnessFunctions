@@ -20,8 +20,8 @@ class ExperimentArtifacts:
     agent_rows: list[dict[str, Any]]
 
 
-def make_env(render: bool = False) -> gym.Env:
-    render_mode = "human" if render else None
+def make_env(render: bool = False, capture_rgb: bool = False) -> gym.Env:
+    render_mode = "human" if render else "rgb_array" if capture_rgb else None
     return gym.make("CartPole-v1", render_mode=render_mode)
 
 
@@ -50,6 +50,27 @@ def save_metrics(output_dir: Path, artifacts: ExperimentArtifacts) -> None:
     metrics_path.write_text(
         json.dumps(asdict(artifacts), indent=2, default=_json_default),
         encoding="utf-8",
+    )
+
+
+def save_rgb_frame_gif(
+    frames: list[np.ndarray],
+    output_path: Path,
+    frame_duration_ms: int,
+) -> None:
+    from PIL import Image
+
+    if not frames:
+        raise ValueError("Cannot export GIF with no frames.")
+
+    pil_frames = [Image.fromarray(np.asarray(frame, dtype=np.uint8)) for frame in frames]
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    pil_frames[0].save(
+        output_path,
+        save_all=True,
+        append_images=pil_frames[1:],
+        duration=frame_duration_ms,
+        loop=0,
     )
 
 

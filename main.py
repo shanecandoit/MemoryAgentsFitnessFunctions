@@ -62,6 +62,17 @@ def add_common_exp01_args(parser: argparse.ArgumentParser) -> None:
         help="Save plots after the run.",
     )
     parser.add_argument(
+        "--export-gif",
+        action="store_true",
+        help="Save a final evaluation GIF when the experiment supports it.",
+    )
+    parser.add_argument(
+        "--gif-frame-duration-ms",
+        type=int,
+        default=80,
+        help="Delay per frame for saved evaluation GIFs.",
+    )
+    parser.add_argument(
         "--fitness-epochs",
         type=int,
         default=20,

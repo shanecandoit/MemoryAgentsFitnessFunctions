@@ -36,6 +36,11 @@ else
 fi
 
 COMMON_ARGS=(--plot --seed 7)
+EXPORT_GIF_ARGS=()
+
+if [[ "$PRESET" == "full" ]]; then
+  EXPORT_GIF_ARGS=(--export-gif)
+fi
 
 case "$PRESET" in
   short)
@@ -70,7 +75,7 @@ run_compare() {
   echo
   echo "== Running $experiment =="
   echo "output: $output_dir"
-  "$PYTHON_BIN" main.py "$experiment" "${COMMON_ARGS[@]}" --output-dir "$output_dir" "$@"
+  "$PYTHON_BIN" main.py "$experiment" "${COMMON_ARGS[@]}" "${EXPORT_GIF_ARGS[@]}" --output-dir "$output_dir" "$@"
 }
 
 run_compare "compare-exp01" "$RUN_ROOT/compare_exp01" "${EXP01_ARGS[@]}"
