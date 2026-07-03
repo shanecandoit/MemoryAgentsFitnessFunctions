@@ -230,3 +230,41 @@ def save_compare_plots(
     fig.tight_layout()
     fig.savefig(output_dir / "compare_explainability_vs_performance.png", dpi=160)
     plt.close(fig)
+
+    fig, axes = plt.subplots(2, 1, figsize=(10, 10), sharex=True)
+    for artifacts, label in [(linear, "Linear"), (memory, "Memory")]:
+        generations = [int(row["generation"]) for row in artifacts.history]
+        fitness_value_loss = [float(row["fitness_value_loss"]) for row in artifacts.history]
+        fitness_next_state_loss = [
+            float(row["fitness_next_state_loss"]) for row in artifacts.history
+        ]
+        next_state_weight = [
+            float(row["fitness_next_state_weight"]) for row in artifacts.history
+        ]
+        axes[0].plot(generations, fitness_value_loss, label=f"{label} Value", linewidth=2)
+        axes[0].plot(
+            generations,
+            fitness_next_state_loss,
+            label=f"{label} Next-State",
+            linewidth=2,
+            linestyle="--",
+        )
+        axes[1].plot(
+            generations,
+            next_state_weight,
+            label=f"{label} Next-State Weight",
+            linewidth=2,
+        )
+
+    axes[0].set_title("Linear vs Memory Fitness Model Losses")
+    axes[0].set_ylabel("MSE Loss")
+    axes[0].grid(alpha=0.3)
+    axes[0].legend()
+    axes[1].set_title("Fitness Next-State Weight Schedule")
+    axes[1].set_xlabel("Generation")
+    axes[1].set_ylabel("Weight")
+    axes[1].grid(alpha=0.3)
+    axes[1].legend()
+    fig.tight_layout()
+    fig.savefig(output_dir / "compare_fitness_losses.png", dpi=160)
+    plt.close(fig)

@@ -185,9 +185,12 @@ Single experiment runs write:
 Comparison runs write:
 
 - `linear/metrics.json`
+- `linear/fitness_losses.png`
 - `memory/metrics.json`
+- `memory/fitness_losses.png`
 - `compare_summary.json`
 - shared comparison plots
+- `compare_fitness_losses.png`
 
 ## LunarLander Dependency Note
 
