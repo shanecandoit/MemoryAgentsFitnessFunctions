@@ -7,6 +7,17 @@ This repo explores a simple but opinionated research direction:
 - train a separate fitness model with a value head now and a next-state head for world-model pressure
 - treat explainability as a first-class metric alongside score
 
+## Project Direction
+
+The broader idea behind the repo is:
+
+- agents can be treated as variable-sized bags of shared memories instead of only fixed parametric policies
+- memory agents can act like weighted nearest-neighbor programs over a common experience pool
+- fitness models can evolve into better learned evaluators by combining value prediction with next-state prediction
+- later versions of the project may compare true environment reward, learned fitness, and hybrid ranking schemes
+
+That vision is larger than what is fully implemented today, but the current experiments are built to test the main seams honestly.
+
 ## Current Experiments
 
 ### `exp01-linear`
@@ -127,6 +138,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+For Box2D compatibility in `exp02`, prefer Python `3.13` over `3.14`.
+
 Run the sparse linear baseline:
 
 ```bash
@@ -154,6 +167,7 @@ Run a preset sweep across all three compare experiments:
 ```
 
 The sweep script defaults to `short` and writes to `outputs/sweeps/<preset>/`.
+Its `exp02` LunarLander preset is intentionally heavier than `exp01` and `exp03` because LunarLander usually needs more generations and a larger population to become competitive.
 
 Run the LunarLander follow-up:
 
@@ -235,6 +249,7 @@ Planned next:
 - using the learned fitness model to rank or pre-rank agents
 - stronger world-model training curricula
 - deeper explanation traces for individual decisions
+- more explicit co-evolution ideas for fitness-model structure or ranking strategy
 
 ## Optional Idea To Explore Later
 

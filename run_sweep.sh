@@ -40,17 +40,17 @@ COMMON_ARGS=(--plot --seed 7)
 case "$PRESET" in
   short)
     EXP01_ARGS=(--generations 6 --population 16 --eval-episodes 4 --fitness-epochs 8)
-    EXP02_ARGS=(--generations 4 --population 12 --eval-episodes 3 --fitness-epochs 6)
+    EXP02_ARGS=(--generations 12 --population 24 --eval-episodes 6 --fitness-epochs 10)
     EXP03_ARGS=(--generations 4 --population 10 --eval-episodes 3 --fitness-epochs 6)
     ;;
   medium)
     EXP01_ARGS=(--generations 15 --population 32 --eval-episodes 6 --fitness-epochs 12)
-    EXP02_ARGS=(--generations 10 --population 20 --eval-episodes 5 --fitness-epochs 10)
+    EXP02_ARGS=(--generations 24 --population 40 --eval-episodes 8 --fitness-epochs 14)
     EXP03_ARGS=(--generations 10 --population 16 --eval-episodes 5 --fitness-epochs 10)
     ;;
   full)
     EXP01_ARGS=(--generations 25 --population 64 --eval-episodes 10 --fitness-epochs 20)
-    EXP02_ARGS=(--generations 25 --population 64 --eval-episodes 10 --fitness-epochs 20)
+    EXP02_ARGS=(--generations 40 --population 80 --eval-episodes 12 --fitness-epochs 24)
     EXP03_ARGS=(--generations 25 --population 64 --eval-episodes 10 --fitness-epochs 20)
     ;;
   *)
