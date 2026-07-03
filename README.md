@@ -145,6 +145,16 @@ Run both and generate comparison plots:
 python main.py compare-exp01 --plot --output-dir outputs/compare_exp01_run01
 ```
 
+Run a preset sweep across all three compare experiments:
+
+```bash
+./run_sweep.sh
+./run_sweep.sh medium
+./run_sweep.sh full
+```
+
+The sweep script defaults to `short` and writes to `outputs/sweeps/<preset>/`.
+
 Run the LunarLander follow-up:
 
 ```bash
