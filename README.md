@@ -18,6 +18,8 @@ The broader idea behind the repo is:
 
 That vision is larger than what is fully implemented today, but the current experiments are built to test the main seams honestly.
 
+For the latest interpretation of the completed sweeps and the prioritized research plan, see [`next.md`](next.md).
+
 ## Current Experiments
 
 ### `exp01-linear`
@@ -74,6 +76,28 @@ This is the main command for asking questions like:
 - actions: 64 board cells plus `pass`
 - per-run trace artifacts: early, mid, late, and final episode JSON files
 - motivation: legal-move masking, spatial decisions, and easier visual inspection of learned behavior
+
+## Full-Sweep Evaluation Episodes
+
+These animations show the final held-out evaluation episode from each full-sweep run. They are useful qualitative traces, but they are single episodes from seed `7`, not evidence of statistical robustness. See [`next.md`](next.md) for the quantitative results and their limitations.
+
+### CartPole
+
+| Sparse linear — final eval `284.6` | Memory bag — final eval `185.1` |
+| --- | --- |
+| ![Sparse linear CartPole final evaluation](outputs/sweeps/full/compare_exp01/linear/episodes/final_eval.gif) | ![Memory-bag CartPole final evaluation](outputs/sweeps/full/compare_exp01/memory/episodes/final_eval.gif) |
+
+### LunarLander
+
+| Sparse linear — final eval `-189.2` | Memory bag — final eval `-111.1` |
+| --- | --- |
+| ![Sparse linear LunarLander final evaluation](outputs/sweeps/full/compare_exp02/linear/episodes/final_eval.gif) | ![Memory-bag LunarLander final evaluation](outputs/sweeps/full/compare_exp02/memory/episodes/final_eval.gif) |
+
+### Othello vs Greedy White
+
+| Sparse linear — black `7`, white `57` | Memory bag — black `11`, white `53` |
+| --- | --- |
+| ![Sparse linear Othello final evaluation](outputs/sweeps/full/compare_exp03/linear/episodes/final_eval.gif) | ![Memory-bag Othello final evaluation](outputs/sweeps/full/compare_exp03/memory/episodes/final_eval.gif) |
 
 ## Fitness Model
 
@@ -246,12 +270,18 @@ Implemented now:
 
 Planned next:
 
+- multi-seed evaluation with paired environment seeds and uncertainty estimates
+- separate selection, validation, and final-test seed sets
+- held-out fitness-model evaluation and agent-ranking metrics
 - richer memory-pool growth and pruning
 - better mutation/crossover strategies for memory agents
 - using the learned fitness model to rank or pre-rank agents
 - stronger world-model training curricula
 - deeper explanation traces for individual decisions
+- partially observable experiments where temporal memory can provide a real advantage
 - more explicit co-evolution ideas for fitness-model structure or ranking strategy
+
+The current full-sweep results show large gaps between best training scores and final evaluation, especially in LunarLander and Othello. The immediate priority is therefore evaluation robustness rather than simply increasing population size or generation count. Current findings and proposed success criteria are documented in [`next.md`](next.md).
 
 ## Optional Idea To Explore Later
 
